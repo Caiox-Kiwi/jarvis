@@ -55,7 +55,7 @@ jarvis/
 ├── __main__.py     # ponto de entrada (modo voz ou texto)
 ├── assistente.py   # ciclo ouvir → entender → agir → responder + palavra de ativação
 ├── comandos.py     # todos os comandos, registrados com o decorador @comando
-├── voz.py          # microfone (SpeechRecognition) e fala (pyttsx3, offline)
+├── voz.py          # microfone (sounddevice + detecção de fala por volume), reconhecimento e fala (pyttsx3)
 ├── ia.py           # cliente HTTP para chat com IA, com histórico da conversa
 ├── sistema.py      # o que mexe no computador (abrir apps/sites), isolado para testes
 ├── config.py       # configurações, .env, programas e sites conhecidos
@@ -65,6 +65,7 @@ jarvis/
 Decisões de projeto:
 - **Padrão de registro de comandos:** cada comando é uma função com regex. Para adicionar um comando novo, basta criar uma função com `@comando(...)`, sem mexer em `if/elif` gigante.
 - **Injeção de dependência:** os comandos recebem um `Contexto` com o sistema, a IA e o relógio. Por isso dá pra testar com objetos falsos, até com a hora fixa.
+- **Microfone sem PyAudio:** a gravação usa `sounddevice` (instala sem compilar no Windows) e detecta o início e o fim da frase pela energia do som (RMS), com calibração do ruído ambiente.
 - **Fala em thread única:** o `pyttsx3` não é thread-safe. O timer fala numa thread diferente, então as falas passam por uma fila.
 - **Sem dependência para a IA:** o cliente usa só `urllib` da biblioteca padrão.
 

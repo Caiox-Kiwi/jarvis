@@ -105,3 +105,10 @@ def test_palavra_de_ativacao(ctx):
     assert assistente.tratar("abre o youtube") is None  # não chamou o Jarvis
     assert assistente.tratar("Jarvis, abre o YouTube").texto == "Abrindo o youtube."
     assert assistente.tratar("Jarvis").texto == "Sim? Estou ouvindo."
+
+
+def test_ler_resposta_do_google():
+    from jarvis.voz import ler_resposta_google
+    corpo = '{"result":[]}\n{"result":[{"alternative":[{"transcript":"que horas são","confidence":0.9},{"transcript":"que horas sao"}],"final":true}],"result_index":0}\n'
+    assert ler_resposta_google(corpo) == "que horas são"
+    assert ler_resposta_google('{"result":[]}\n') is None
