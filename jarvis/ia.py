@@ -43,12 +43,27 @@ class ChatIA:
         requisicao = urllib.request.Request(
             self.url,
             data=json.dumps(corpo).encode("utf-8"),
-            headers={"Authorization": f"Bearer {self.chave}", "Content-Type": "application/json"},
+            headers={
+                "Authorization": f"Bearer {self.chave}",
+                "Content-Type": "application/json",
+                # Algumas APIs (como a Groq, protegida pelo Cloudflare) recusam com 403 o
+                # User-Agent padrão do urllib ("Python-urllib"), então mandamos um próprio.
+                "User-Agent": "Jarvis/1.0 (assistente de voz em Python)",
+            },
         )
         try:
             with urllib.request.urlopen(requisicao, timeout=30) as resposta:
                 dados = json.load(resposta)
             texto = dados["choices"][0]["message"]["content"].strip()
+        except urllib.error.HTTPError as erro:
+            self.historico.pop()
+            detalhe = erro.read().decode("utf-8", errors="ignore")[:200]
+            print(f"[IA] erro {erro.code}: {detalhe}")
+            if erro.code == 401:
+                return "Minha chave de IA foi recusada. Confira o IA_API_KEY no arquivo ponto env."
+            if erro.code == 404:
+                return "O modelo de IA configurado não existe. Confira o IA_MODELO no arquivo ponto env."
+            return f"Tive um problema para falar com a IA, erro {erro.code}."
         except (urllib.error.URLError, KeyError, IndexError, json.JSONDecodeError) as erro:
             self.historico.pop()
             return f"Tive um problema para falar com a IA: {erro}"
