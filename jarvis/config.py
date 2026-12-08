@@ -63,7 +63,7 @@ class Config:
     # IA: qualquer API compatível com o formato da OpenAI (OpenAI, Groq, Gemini, OpenRouter...)
     ia_chave: str | None = None
     ia_url: str = "https://api.groq.com/openai/v1"
-    ia_modelo: str = "llama-3.3-70b-versatile"
+    ia_modelo: str = "openai/gpt-oss-120b"
 
     @classmethod
     def do_ambiente(cls) -> "Config":
